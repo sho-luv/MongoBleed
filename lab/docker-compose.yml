@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # VULNERABLE INSTANCES - MongoDB with zlib compression enabled
+  # ============================================================================
+
+  vulnerable-44:
+    image: mongo:4.4.29
+    container_name: mongobleed-vulnerable-44
+    ports:
+      - "27017:27017"
+    command: mongod --bind_ip_all --networkMessageCompressors zlib
+    environment:
+      - MONGO_INITDB_DATABASE=ctf
+      - FLAG_1=FLAG{m0ng0bl33d_3nv_l34k_2025}
+    volumes:
+      - ./vulnerable/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.vulnerable=true"
+      - "mongobleed.version=4.4.29"
+      - "mongobleed.cve=CVE-2025-14847"
+
+  vulnerable-60:
+    image: mongo:6.0.26
+    container_name: mongobleed-vulnerable-60
+    ports:
+      - "27018:27017"
+    command: mongod --bind_ip_all --networkMessageCompressors zlib
+    environment:
+      - MONGO_INITDB_DATABASE=ctf
+      - FLAG_2=FLAG{h34p_m3m0ry_l34k_2025}
+    volumes:
+      - ./vulnerable/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.vulnerable=true"
+      - "mongobleed.version=6.0.26"
+      - "mongobleed.cve=CVE-2025-14847"
+
+  vulnerable-80:
+    image: mongo:8.0.16
+    container_name: mongobleed-vulnerable-80
+    ports:
+      - "27019:27017"
+    command: mongod --bind_ip_all --networkMessageCompressors zlib
+    environment:
+      - MONGO_INITDB_DATABASE=ctf
+      - FLAG_3=FLAG{zl1b_d3c0mpr3ss_pwn3d_2025}
+    volumes:
+      - ./vulnerable/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.vulnerable=true"
+      - "mongobleed.version=8.0.16"
+      - "mongobleed.cve=CVE-2025-14847"
+
+  # ============================================================================
+  # PATCHED INSTANCE - Secure MongoDB version
+  # ============================================================================
+
+  patched:
+    image: mongo:8.0.17
+    container_name: mongobleed-patched
+    ports:
+      - "27020:27017"
+    command: mongod --bind_ip_all --networkMessageCompressors zlib
+    environment:
+      - MONGO_INITDB_DATABASE=secure
+    volumes:
+      - ./patched/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.vulnerable=false"
+      - "mongobleed.version=8.0.17"
+      - "mongobleed.patched=true"
+
+  # ============================================================================
+  # NO-ZLIB INSTANCE - Vulnerable version but zlib disabled (not exploitable)
+  # ============================================================================
+
+  no-zlib:
+    image: mongo:8.0.16
+    container_name: mongobleed-no-zlib
+    ports:
+      - "27021:27017"
+    command: mongod --bind_ip_all --networkMessageCompressors snappy,zstd
+    environment:
+      - MONGO_INITDB_DATABASE=demo
+    volumes:
+      - ./no-zlib/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.vulnerable=false"
+      - "mongobleed.version=8.0.16"
+      - "mongobleed.zlib=disabled"
+      - "mongobleed.note=Vulnerable version but zlib disabled - NOT exploitable"
+
+  # ============================================================================
+  # MONITORING DASHBOARD
+  # ============================================================================
+
+  dashboard:
+    build:
+      context: ./monitoring
+      dockerfile: Dockerfile
+    container_name: mongobleed-dashboard
+    ports:
+      - "8080:80"
+    networks:
+      - mongobleed-network
+    labels:
+      - "mongobleed.component=dashboard"
+
+networks:
+  mongobleed-network:
+    driver: bridge
+    name: mongobleed-network

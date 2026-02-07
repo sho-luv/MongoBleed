@@ -1,0 +1,6 @@
+# MongoBleed CLI Dependencies
+# No external dependencies required - uses only Python standard library
+
+# Optional dependencies for enhanced functionality:
+# tqdm>=4.64.0        # Progress bars (optional)
+# colorama>=0.4.6     # Windows color support (optional)
